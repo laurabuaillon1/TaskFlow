@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TaskFlow, maquette : Détail d'un projet</title>
+<style>
+/* Jetons : voir DESIGN.md. Comportements : voir EXPERIENCE.md. En cas d'écart, ces deux documents l'emportent. */
+:root{--bg:#F2F5F9;--surface:#FFFFFF;--ink:#14202E;--ink2:#526071;--line:#D8E0E9;--strong:#76859A;--primary:#1763C6;--on:#FFFFFF;--soft:#E2EDFB;--ok:#1A7446;--ko:#B3261E;--kos:#FBE8E6;--neu:#E8EDF3;--k:1}
+[data-theme=dark]{--bg:#0D141C;--surface:#17212C;--ink:#EDF2F7;--ink2:#A6B4C3;--line:#2C3947;--strong:#71829A;--primary:#74B0F7;--on:#0A1E36;--soft:#1B3450;--ok:#6FCD9B;--ko:#FF9C94;--kos:#46211F;--neu:#253241}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:#C9D1DB;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#14202E;padding:16px;min-height:100vh}
+.tools{max-width:760px;margin:0 auto 16px;font-size:14px;line-height:20px}
+.tools h1{font-size:16px;margin-bottom:4px}.tools p{margin-bottom:8px}
+.tools div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.tools button{font:inherit;padding:6px 12px;border:1px solid #526071;border-radius:6px;background:#fff;color:#14202E;cursor:pointer}
+.tools button[aria-pressed=true]{background:#14202E;color:#fff}
+body.bare{padding:0;background:none}.bare .tools{display:none}.bare .phone{margin:0;border-radius:0;outline:0}
+.phone{width:390px;max-width:100%;height:844px;margin:0 auto;background:var(--bg);color:var(--ink);border-radius:32px;outline:8px solid #14202E;overflow:hidden;display:flex;flex-direction:column;font-size:calc(16px*var(--k));line-height:1.5}
+.phone button,.phone textarea{font:inherit;color:inherit}
+.phone button{cursor:pointer;background:none;border:0;text-align:left}.phone button.card{background:var(--surface);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.status{height:44px;flex:none;padding:14px 24px 0;font-size:14px;font-weight:600;line-height:20px}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 24px}
+.tabs{flex:none;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:4px 8px 24px}
+.tabs button{flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;line-height:16px;color:var(--ink2)}
+.tabs [aria-current]{color:var(--primary);font-weight:600}
+svg{flex:none;display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs svg{width:24px;height:24px}
+h2{font-size:1.75em;line-height:1.22;font-weight:700;letter-spacing:-.01em;overflow-wrap:break-word}
+h3{font-size:1.25em;line-height:1.3;font-weight:600}
+.meta{font-size:.875em;line-height:1.43;color:var(--ink2)}
+.b{font-weight:600}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stack>*+*{margin-top:8px}.stack3>*+*{margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 16px!important;border-radius:8px;font-weight:600!important;text-align:center!important}
+.btn.p{background:var(--primary)!important;color:var(--on)!important}
+.btn.s{border:1px solid var(--strong)!important;color:var(--primary)!important;background:var(--surface)!important}
+.btn.t{color:var(--primary)!important;padding:8px 4px!important}
+.btn.w{width:100%}.btn:disabled{background:var(--neu)!important;color:var(--ink2)!important;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.875em;line-height:1.43;padding:2px 8px;border-radius:6px;background:var(--neu);color:var(--ink)}
+.chip svg,.meta svg{width:16px;height:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--neu);gap:2px}
+.bar i{display:block}.bar .d{background:var(--ok)}.bar .e{background:var(--primary)}.bar .a{background:var(--strong)}
+.counts{display:flex;flex-wrap:wrap;gap:8px 16px}
+.counts div{flex:1 1 calc(80px*var(--k))}
+.counts b{display:block;font-size:1.5em;line-height:1.25;font-variant-numeric:tabular-nums}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:.875em;line-height:1.43}
+.st svg{width:16px;height:16px}.todo svg{color:var(--strong)}.prog svg{color:var(--primary)}.done svg{color:var(--ok)}
+.late{display:flex;gap:8px;align-items:flex-start;background:var(--kos);border-radius:8px;padding:8px 16px;width:100%;min-height:48px}
+.late svg{color:var(--ko);margin-top:2px}
+.ko{color:var(--ko);font-weight:600}
+.item{display:flex;gap:16px;align-items:flex-start;width:100%;padding:16px!important;min-height:48px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.list>*+*{border-top:1px solid var(--line)!important}
+.grow{flex:1;min-width:0;overflow-wrap:break-word}
+.av{flex:none;width:2em;height:2em;border-radius:50%;background:var(--soft);color:var(--primary);font-weight:600;font-size:.875em;display:grid;place-items:center}
+.av.none{background:none;border:1px dashed var(--strong);color:var(--ink2)}
+.seg{display:flex;background:var(--neu);border-radius:8px;padding:4px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:44px;border-radius:6px;text-align:center!important;padding:4px 8px}
+.seg [aria-selected=true]{background:var(--surface);font-weight:600!important;color:var(--primary)}
+.filter{min-height:44px;padding:4px 16px!important;border:1px solid var(--strong)!important;border-radius:8px;display:inline-flex;gap:8px;align-items:center;background:var(--surface)!important}
+.filter[aria-pressed=true]{background:var(--soft)!important;border-color:var(--primary)!important;color:var(--primary);font-weight:600}
+.note{display:flex;gap:8px;background:var(--neu);border-radius:8px;padding:8px 16px;align-items:flex-start}
+.note svg{margin-top:2px}
+.empty{padding:32px 8px;text-align:center}.empty>svg{width:40px;height:40px;margin:0 auto 16px;color:var(--ink2)}.empty .btn{margin-top:16px}.empty p{color:var(--ink2);margin-top:8px}
+.sk{background:var(--neu);border-radius:6px;animation:p 1.2s ease-in-out infinite alternate}@keyframes p{to{opacity:.45}}
+.spin{animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sk,.spin{animation:none}}
+label{display:block;font-weight:600;margin-bottom:4px}
+textarea,.select{width:100%;border:1px solid var(--strong)!important;border-radius:8px;background:var(--surface)!important;padding:12px 16px!important;min-height:48px;resize:none}
+.select{display:flex;justify-content:space-between;align-items:center;gap:8px}
+textarea::placeholder{color:var(--ink2);opacity:1}
+@media(max-width:480px){body:not(.bare){padding:8px}.phone{border-radius:16px;outline-width:4px}}
+</style></head><body><script>
+const NAME="Détail d'un projet",TAB=0,STATES=[['full','Complet'],['closed','Clôturé'],['empty','Vide'],['loading','Chargement'],['error','Erreur réseau'],['denied','Accès refusé']];
+window.ROLES=[['owner','Marie, propriétaire'],['member','Paul, membre']];
+const T=[['Corriger le formulaire de contact','todo',3,'Paul','24 déc.',1,['bloquant']],["Valider les textes de la page d'accueil",'todo',3,'Marie','5 janv.',0,['contenu','bloquant']],["Préparer l'annonce de lancement",'todo',1,'','15 janv.',0,['contenu']],['Configurer le nom de domaine','prog',3,'Tom','28 déc.',1,['technique','bloquant']],['Optimiser les images','prog',2,'Paul','8 janv.',0,['technique']],['Tester le site sur mobile','prog',2,'Tom','12 janv.',0,['technique']],["Choisir l'hébergeur",'done',3,'Tom','4 déc.',0,['technique']],['Créer la charte graphique','done',2,'Marie','8 déc.',0,['contenu']],['Rédiger les mentions légales','done',2,'Paul','11 déc.',0,['contenu']],["Installer l'outil de statistiques",'done',1,'Marie','18 déc.',0,['technique']]];
+const PR=['','Basse','Moyenne','Haute'];
+function task(t){return `<button class="item"><span class="st ${t[1]}" style="margin-top:4px">${ic(t[1]).replace('<svg','<svg style="width:20px;height:20px"')}</span><span class="grow stack"><span class="b" style="display:block">${t[0]}</span><span class="row meta" style="gap:4px 16px"><span class="row" style="gap:4px">${t[1]==='done'?ic('lock'):''}${ST[t[1]]}</span><span class="row" style="gap:4px">${ic('p'+t[2])}${PR[t[2]]}</span>${t[5]?`<span class="ko row" style="gap:4px">${ic('late')}En retard, ${t[4]}</span>`:`<span>${t[4]}</span>`}</span><span class="row">${t[6].map(x=>`<span class="chip">${x}</span>`).join('')}</span></span>${t[3]?`<span class="av" role="img" aria-label="Assignée à ${t[3]}">${t[3][0]}</span>`:`<span class="av none" role="img" aria-label="Non assignée">–</span>`}</button>`}
+function index(){S.idx=1;draw();setTimeout(()=>{S.idx=2;draw()},1500)}
+function render(){
+ const o=S.role==='owner',c=S.state==='closed',e=S.state==='empty',me=o?'Marie':'Paul';
+ const top=x=>`<div class="head"><button class="btn t">${ic('left')}Accueil</button>${x||''}</div>`;
+ if(S.state==='loading')return top()+`<div class="stack3" role="status" aria-label="Chargement du projet">${sk(32,'80%')}${sk(20,'50%')}<div class="card stack">${sk(28,'30%')}${sk(12)}${sk(48)}</div>${sk(52)}${sk(84)}${sk(84)}</div>`;
+ if(S.state==='error')return top()+netErr('Impossible de charger ce projet');
+ if(S.state==='denied')return top()+empty('lock',"Ce projet n'existe pas ou vous n'y avez pas accès","Vérifiez le lien, ou demandez au propriétaire du projet de vous ajouter.",`<button class="btn p">Retour à l'accueil</button>`);
+ const n=e?[0,0,0]:[3,3,4];
+ let L=T.filter(t=>!S.mine||t[3]===me);
+ const seg=[['t','Tâches'],['m','Membres'],['r','Ressources']];
+ let body='';
+ if(S.seg==='t')body=e?empty('todo','Aucune tâche dans ce projet',"Ajoutez une première tâche pour commencer à suivre l'avancement.",`<button class="btn p">${ic('plus')}Créer une tâche</button>`):
+ `<div class="row"><button class="filter" aria-pressed="${S.mine}" onclick="set('mine',!S.mine)">Mes tâches</button><button class="filter">${ic('sort')}Filtrer et trier</button></div><div class="head"><div><span class="b">${L.length} tâches</span><div class="meta">Triées par état</div></div>${c?'':`<button class="btn p">${ic('plus')}Tâche</button>`}</div><div class="list">${L.map(task).join('')}</div>`;
+ if(S.seg==='m'){const M=e?[['Marie','Martin','Propriétaire','0 à faire · 0 en cours · 0 terminée']]:[['Marie','Martin','Propriétaire','1 à faire · 0 en cours · 2 terminées'],['Paul','Durand','Membre','1 à faire · 1 en cours · 1 terminée'],['Tom','Petit','Membre','0 à faire · 2 en cours · 1 terminée']];body=`<div class="head"><span class="b">${M.length} ${M.length>1?'membres':'membre'}</span>${o&&!c?`<button class="btn p">${ic('plus')}Membre</button>`:''}</div><div class="list">${M.map(m=>`<div class="item" style="align-items:center"><span class="av">${m[0][0]}</span><span class="grow"><span class="b">${m[0]} ${m[1]}</span><span class="meta" style="display:block">${m[2]}${m[0]===me?', vous':''}</span><span class="meta" style="display:block">${m[3]}</span></span>${o&&!c&&m[2]==='Membre'?`<button class="btn t" aria-label="Retirer ${m[0]} ${m[1]} du projet">Retirer</button>`:''}</div>`).join('')}</div>${!o&&!c?`<button class="btn t" style="color:var(--ko)!important">Quitter le projet</button>`:''}`}
+ if(S.seg==='r'){const has=!e||S.idx===2,cnt=e?0:(S.idx===2?15:14);body=`<section class="card stack"><h3>Base de connaissances</h3>${e?`<p>Aucune connaissance pour le moment.</p><p class="meta">${o?"Ajoutez des tâches, puis mettez à jour les connaissances pour que l'assistant puisse répondre.":'Le propriétaire doit les mettre à jour.'}</p>`:`<p><span class="b">${cnt} morceaux</span> indexés</p><p class="meta">Dernière mise à jour : ${S.idx===2?"29 déc. 2026 à 9:41":'22 déc. 2026 à 10:15'}</p>`}${o&&!c?`<button class="btn s w" ${S.idx===1?'disabled':''} onclick="index()">${ic('refresh',S.idx===1?'spin':'')}${S.idx===1?'Mise à jour en cours…':'Mettre à jour les connaissances'}</button>`:''}</section><section class="card stack"><h3>Tags</h3>${e?'<p class="meta">Aucun tag. Vous pouvez en créer depuis une tâche.</p>':`<div class="row">${['bloquant','contenu','technique'].map(x=>`<span class="chip">${x}</span>`).join('')}</div>`}${o&&!c&&!e?`<button class="btn t">Gérer les tags</button>`:''}</section>`}
+ return top(o?`<button class="btn t">Modifier</button>`:'')+`<div class="stack3"><div class="stack"><h2>${e?'Nouveau projet':'Lancement site vitrine'}</h2><div class="row"><span class="chip">${c?ic('lock')+'Clôturé':'Actif'}</span><span class="meta">${o?'Vous êtes propriétaire':'Vous êtes membre'}</span><span class="meta">Du 1er déc. 2026 au 31 janv. 2027</span></div></div>
+ ${c?`<div class="note">${ic('lock')}<div class="grow"><span class="b">Projet en lecture seule</span><div class="meta">${o?'Réactivez-le depuis «'+NB+'Modifier'+NB+'» pour y travailler à nouveau.':'Seul le propriétaire peut le réactiver.'}</div></div></div>`:''}
+ <section class="card stack"><div class="row" style="justify-content:space-between"><h3>Avancement</h3><span class="b" style="font-size:1.75em;line-height:1.2">${e?0:40}${NB}%</span></div>${bar(...n)}${counts(...n)}${e?'':`<p class="row" style="gap:8px"><span class="ko row" style="gap:4px">${ic('late')}2 en retard</span><span class="meta">déjà comptées ci-dessus</span></p>`}</section>
+ <button class="item card" style="align-items:center;padding:8px 16px!important">${ic('chat')}<span class="grow b">Interroger l'assistant sur ce projet</span>${ic('right')}</button>
+ <div class="seg" role="tablist">${seg.map(x=>`<button role="tab" aria-selected="${S.seg===x[0]}" onclick="set('seg','${x[0]}')">${x[1]}</button>`).join('')}</div><div class="stack3">${body}</div></div>`;
+}
+
+const I={
+home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',
+todo:'<circle cx="12" cy="12" r="8"/>',prog:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/>',done:'<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M8 12.5l3 3 5-6" style="stroke:var(--surface)"/>',
+late:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',right:'<path d="M9 5l7 7-7 7"/>',left:'<path d="M15 5l-7 7 7 7"/>',down:'<path d="M5 9l7 7 7-7"/>',plus:'<path d="M12 5v14M5 12h14"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+sort:'<path d="M4 7h16M7 12h10M10 17h4"/>',folder:'<path d="M3 6h7l2 2h9v11H3z"/>',net:'<path d="M3 9c5-5 13-5 18 0M7 13c3-3 7-3 10 0M4 20L20 4"/><circle cx="12" cy="18" r="1"/>',refresh:'<path d="M20 12a8 8 0 11-3-6l3 2V4"/>',doc:'<path d="M6 3h8l4 4v14H6zM9 12h6M9 16h6"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
+p1:'<path d="M6 19v-4"/><path d="M12 19v-8M18 19V7" opacity=".3"/>',p2:'<path d="M6 19v-4M12 19v-8"/><path d="M18 19V7" opacity=".3"/>',p3:'<path d="M6 19v-4M12 19v-8M18 19V7"/>'};
+const ic=(n,c='')=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="${c}">${I[n]}</svg>`;
+const NB='\u00a0',ST={todo:'À faire',prog:'En cours',done:'Terminée'};
+const bar=(a,e,d)=>{const t=a+e+d;return `<div class="bar" role="img" aria-label="${d} terminées, ${e} en cours, ${a} à faire">${[['d',d],['e',e],['a',a]].filter(x=>x[1]).map(x=>`<i class="${x[0]}" style="flex:${x[1]}"></i>`).join('')}</div>`};
+const counts=(a,e,d)=>`<div class="counts">${[['done','Terminées',d],['prog','En cours',e],['todo','À faire',a]].map(x=>`<div><b>${x[2]}</b><span class="st ${x[0]}">${ic(x[0])}${x[1]}</span></div>`).join('')}</div>`;
+const late=(n,extra)=>`<div class="late">${ic('late')}<div class="grow"><span class="b">${n} en retard</span><div class="meta">${extra}</div></div></div>`;
+const empty=(i,t,p,b='')=>`<div class="empty" role="status">${ic(i)}<h3>${t}</h3><p>${p}</p>${b}</div>`;
+const netErr=(t)=>empty('net',t,'Vérifiez votre connexion internet, puis réessayez.',`<button class="btn p" onclick="set('state','full')">Réessayer</button>`);
+const sk=(h,w='100%')=>`<div class="sk" style="height:${h}px;width:${w}"></div>`;
+const q=new URLSearchParams(location.hash.slice(1));
+const S={state:q.get('state')||STATES[0][0],theme:q.get('theme')||'light',big:q.get('big')||'0',role:q.get('role')||'owner',seg:q.get('seg')||'t',mine:false,idx:0};
+function set(k,v){S[k]=v;draw()}
+function draw(){
+ document.body.classList.toggle('bare',q.has('bare'));
+ const ph=document.querySelector('.phone');ph.dataset.theme=S.theme;ph.style.setProperty('--k',S.big==='1'?1.5:1);
+ const grp=(k,l,a)=>`<div><span>${l}</span>${a.map(x=>`<button aria-pressed="${S[k]===x[0]}" onclick="set('${k}','${x[0]}')">${x[1]}</button>`).join('')}</div>`;
+ document.querySelector('.tools').innerHTML=`<h1>Maquette : ${NAME}</h1><p>Données d'exemple. Ces commandes ne font pas partie de l'application.</p>`+grp('state','État :',STATES)+(window.ROLES?grp('role','Vu par :',ROLES):'')+grp('theme','Thème :',[['light','Clair'],['dark','Sombre']])+grp('big','Texte :',[['0','Normal'],['1','Agrandi']]);
+ const m=ph.querySelector('main'),y=m.scrollTop;m.innerHTML=render();m.scrollTop=y||+(q.get('y')||0);
+}
+document.body.innerHTML=`<div class="tools"></div><div class="phone"><div class="status" aria-hidden="true">9:41</div><main></main><nav class="tabs" aria-label="Navigation principale">${[['home','Accueil'],['chat','Assistant'],['user','Profil']].map((t,i)=>`<button ${i===TAB?'aria-current="page"':''}>${ic(t[0])}${t[1]}</button>`).join('')}</nav></div>`;
+draw();
+</script></body></html>
